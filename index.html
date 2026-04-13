@@ -532,8 +532,12 @@ let wuPitchHistory=[];
 
 function getCtx(){
   if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==='suspended') audioCtx.resume();
   return audioCtx;
+}
+async function resumeCtx(){
+  const ac=getCtx();
+  if(ac.state==='suspended'||ac.state==='interrupted') await ac.resume();
+  return ac;
 }
 
 // Piano synth: triangle + sine blend
@@ -626,8 +630,8 @@ function togglePlay(){
   if(!currentSong) return;
   if(isPlaying){pauseSong();}else{playSong();}
 }
-function playSong(){
-  const ac=getCtx();
+async function playSong(){
+  const ac=await resumeCtx();
   isPlaying=true;
   playStartTime=ac.currentTime-pauseOffset;
   document.getElementById('playBtn').textContent='⏸ Pause';
@@ -700,11 +704,28 @@ function highlightLine(idx){
 
 // ─── MIC ─────────────────────────────────────────────────────────────────────
 async function startMicCore(){
-  const ac=getCtx();
-  micStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
-  const src=ac.createMediaStreamSource(micStream);
-  micAnalyser=ac.createAnalyser();
+  // iOS Safari requires AudioContext created AND resumed inside a user gesture
+  if(!audioCtx){
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  }
+  // Force resume — critical for iOS
+  if(audioCtx.state==='suspended'||audioCtx.state==='interrupted'){
+    await audioCtx.resume();
+  }
+  // iOS needs echoCancellation off for reliable float data
+  const constraints={
+    audio:{
+      echoCancellation:false,
+      noiseSuppression:false,
+      autoGainControl:false
+    },
+    video:false
+  };
+  micStream=await navigator.mediaDevices.getUserMedia(constraints);
+  const src=audioCtx.createMediaStreamSource(micStream);
+  micAnalyser=audioCtx.createAnalyser();
   micAnalyser.fftSize=2048;
+  micAnalyser.smoothingTimeConstant=0.5;
   src.connect(micAnalyser);
   micActive=true;
 }
@@ -719,12 +740,18 @@ function detectPitch(){
   const buf=new Float32Array(micAnalyser.fftSize);
   micAnalyser.getFloatTimeDomainData(buf);
   const SIZE=buf.length;
+  // Check if we're getting real data (iOS sometimes returns all zeros briefly)
+  let hasSignal=false;
+  for(let i=0;i<SIZE;i++){if(buf[i]!==0){hasSignal=true;break;}}
+  if(!hasSignal)return null;
   let rms=0;for(let i=0;i<SIZE;i++)rms+=buf[i]*buf[i];
-  if(Math.sqrt(rms/SIZE)<0.008)return null;
+  // Lowered threshold for iPhone mic sensitivity
+  if(Math.sqrt(rms/SIZE)<0.002)return null;
   let r1=0,r2=SIZE-1;
   for(let i=0;i<SIZE/2;i++)if(Math.abs(buf[i])<0.2){r1=i;break;}
   for(let i=1;i<SIZE/2;i++)if(Math.abs(buf[SIZE-i])<0.2){r2=SIZE-i;break;}
   const tb=buf.slice(r1,r2),len=tb.length;
+  if(len<64)return null;
   const c=new Float32Array(len);
   for(let i=0;i<len;i++)for(let j=0;j<len-i;j++)c[i]+=tb[j]*tb[j+i];
   let d=0;while(d<len/2&&c[d]>c[d+1])d++;
@@ -732,7 +759,9 @@ function detectPitch(){
   for(let i=d;i<len/2;i++)if(c[i]>mx){mx=c[i];mp=i;}
   if(mp<2)return null;
   const l=c[mp-1],m=c[mp],r=c[mp+1];
-  return audioCtx.sampleRate/(mp-(r-l)/(2*(2*m-l-r)));
+  const denom=(2*(2*m-l-r));
+  if(Math.abs(denom)<0.0001)return null;
+  return audioCtx.sampleRate/(mp-(r-l)/denom);
 }
 
 // ─── SONG MIC ────────────────────────────────────────────────────────────────
