@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stage Voice — Musical Theatre Trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface2: #1a1a26;
+  --surface3: #222232;
+  --gold: #f0c040;
+  --gold-dim: #c49a20;
+  --gold-glow: rgba(240,192,64,0.12);
+  --gold-soft: rgba(240,192,64,0.06);
+  --red: #e05555;
+  --green: #4eca8b;
+  --blue: #5b9cf6;
+  --text: #f5f0e8;
+  --text2: #8a8070;
+  --text3: #504840;
+  --border: rgba(240,192,64,0.1);
+  --border2: rgba(240,192,64,0.2);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(240,192,64,0.07) 0%, transparent 60%);
+  pointer-events:none;z-index:0;
+}
+
+.app{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:1.5rem 1rem 5rem;}
+
+/* Header */
+.header{text-align:center;padding:1.5rem 0 2rem;}
+.header-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--gold-soft);border:1px solid var(--border2);
+  border-radius:20px;padding:5px 14px;
+  font-size:11px;font-weight:600;color:var(--gold);
+  text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem;
+}
+.header h1{
+  font-family:'Playfair Display',serif;font-size:clamp(28px,6vw,42px);
+  font-weight:400;color:var(--text);letter-spacing:-0.5px;line-height:1.1;
+}
+.header h1 span{color:var(--gold);font-style:italic;}
+.header p{font-size:14px;color:var(--text2);margin-top:8px;font-weight:300;}
+
+/* Nav tabs */
+.nav{
+  display:flex;gap:4px;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:5px;margin-bottom:1.5rem;overflow-x:auto;
+  scrollbar-width:none;
+}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{
+  flex:1;min-width:90px;padding:9px 12px;border-radius:11px;
+  font-size:13px;font-weight:500;cursor:pointer;
+  background:transparent;color:var(--text2);border:none;
+  transition:all 0.2s;font-family:'Outfit',sans-serif;white-space:nowrap;
+}
+.nav-btn:hover:not(.active){background:var(--surface2);color:var(--text);}
+.nav-btn.active{background:var(--gold-dim);color:#0a0a0f;font-weight:600;}
+
+/* Sections */
+.section{display:none;animation:fadeIn 0.2s ease;}
+.section.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+/* Cards */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;
+}
+.card-label{
+  font-size:11px;font-weight:600;color:var(--text3);
+  text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem;
+}
+
+/* Song cards grid */
+.songs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+.song-card{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:1rem;cursor:pointer;
+  transition:all 0.2s;position:relative;overflow:hidden;
+}
+.song-card::before{
+  content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.2s;
+  background:linear-gradient(135deg,rgba(240,192,64,0.06),transparent);
+}
+.song-card:hover::before,.song-card.active::before{opacity:1;}
+.song-card:hover{border-color:var(--border2);transform:translateY(-2px);}
+.song-card.active{border-color:var(--gold-dim);box-shadow:0 0 0 1px var(--gold-dim);}
+.song-musical{font-size:11px;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;}
+.song-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:400;color:var(--text);}
+.song-meta{font-size:12px;color:var(--text2);margin-top:4px;}
+.song-range{
+  display:inline-block;margin-top:8px;padding:3px 8px;
+  background:var(--gold-soft);border-radius:4px;
+  font-size:11px;color:var(--gold);font-weight:500;
+}
+
+/* Practice area */
+.practice-area{display:none;}
+.practice-area.show{display:block;}
+
+/* Song header */
+.song-header{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:1rem;padding-bottom:1rem;
+  border-bottom:1px solid var(--border);
+}
+.song-header-info{flex:1;}
+.song-header-musical{font-size:11px;color:var(--gold);font-weight:600;text-transform:uppercase;letter-spacing:0.08em;}
+.song-header-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:400;}
+
+/* Transport controls */
+.transport{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:1rem;}
+.btn{
+  padding:9px 18px;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:600;cursor:pointer;
+  font-family:'Outfit',sans-serif;border:none;transition:all 0.15s;
+}
+.btn-primary{background:var(--gold-dim);color:#0a0a0f;}
+.btn-primary:hover{background:var(--gold);}
+.btn-secondary{background:var(--surface3);color:var(--text);border:1px solid var(--border2);}
+.btn-secondary:hover{background:var(--surface2);}
+.btn-danger{background:rgba(224,85,85,0.15);color:var(--red);border:1px solid rgba(224,85,85,0.25);}
+.btn-danger:hover{background:rgba(224,85,85,0.25);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+
+.tempo-control{display:flex;align-items:center;gap:8px;margin-left:auto;}
+.tempo-control label{font-size:12px;color:var(--text2);}
+.tempo-control input[type=range]{width:80px;accent-color:var(--gold);}
+.tempo-val{font-size:13px;font-weight:600;color:var(--gold);min-width:32px;}
+
+/* Progress bar */
+.progress-wrap{margin-bottom:1rem;}
+.progress-track{
+  height:6px;background:var(--surface3);border-radius:3px;
+  cursor:pointer;position:relative;overflow:hidden;
+}
+.progress-fill{height:100%;background:var(--gold-dim);border-radius:3px;transition:width 0.1s;width:0%;}
+.progress-times{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* Scrolling lyrics + pitch guide */
+.lyrics-pitch-wrap{
+  background:var(--surface2);border-radius:var(--radius-sm);
+  border:1px solid var(--border);overflow:hidden;margin-bottom:1rem;
+}
+.lyrics-scroll{
+  height:180px;overflow-y:auto;padding:1rem;
+  scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+}
+.lyric-line{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;border-radius:8px;margin-bottom:4px;
+  transition:all 0.2s;cursor:default;
+}
+.lyric-line.active{background:var(--gold-soft);border:1px solid var(--border2);}
+.lyric-line.past{opacity:0.35;}
+.lyric-note{
+  min-width:36px;font-size:11px;font-weight:600;
+  color:var(--gold);text-align:right;flex-shrink:0;
+}
+.lyric-text{font-size:15px;color:var(--text);flex:1;}
+.lyric-duration{font-size:11px;color:var(--text3);min-width:28px;text-align:right;}
+
+/* Big pitch meter */
+.pitch-meter-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem;}
+.pitch-meter-top{display:flex;align-items:center;gap:16px;margin-bottom:1rem;}
+.sung-note{
+  font-family:'Playfair Display',serif;font-size:64px;font-weight:400;
+  line-height:1;min-width:80px;text-align:center;
+  transition:color 0.1s;
+}
+.target-note-wrap{flex:1;}
+.target-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;}
+.target-note{font-size:20px;font-weight:600;color:var(--gold);margin-top:2px;}
+.score-display{text-align:right;}
+.score-num{font-size:32px;font-weight:600;color:var(--text);}
+.score-label{font-size:11px;color:var(--text3);}
+
+/* Pitch accuracy bar */
+.accuracy-bar-wrap{margin-bottom:1rem;}
+.accuracy-track{
+  height:28px;background:var(--surface2);border-radius:14px;
+  position:relative;overflow:hidden;border:1px solid var(--border);
+}
+.accuracy-zone{
+  position:absolute;left:50%;transform:translateX(-50%);
+  width:20%;height:100%;background:rgba(78,202,139,0.15);
+  border-left:1px solid rgba(78,202,139,0.3);border-right:1px solid rgba(78,202,139,0.3);
+}
+.accuracy-needle{
+  position:absolute;top:4px;bottom:4px;width:6px;border-radius:3px;
+  background:var(--gold);left:50%;transform:translateX(-50%);
+  transition:left 0.06s,background 0.1s;
+  box-shadow:0 0 10px rgba(240,192,64,0.5);
+}
+.accuracy-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* Canvas */
+canvas{width:100%;display:block;border-radius:var(--radius-sm);}
+
+/* Mic button */
+.mic-btn{
+  width:100%;padding:13px;border-radius:var(--radius-sm);
+  font-size:14px;font-weight:600;cursor:pointer;
+  background:var(--surface2);color:var(--text);
+  border:1px solid var(--border2);transition:all 0.18s;
+  font-family:'Outfit',sans-serif;margin-bottom:1rem;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.mic-btn:hover{border-color:rgba(240,192,64,0.4);background:var(--surface3);}
+.mic-btn.active{background:rgba(224,85,85,0.1);color:var(--red);border-color:rgba(224,85,85,0.3);}
+
+/* Listening dot */
+.listen-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--red);
+  display:none;position:relative;
+}
+.listen-dot.show{display:inline-block;}
+.listen-dot::after{
+  content:'';position:absolute;inset:0;border-radius:50%;background:var(--red);
+  animation:pulse 1.2s ease-out infinite;
+}
+@keyframes pulse{0%{transform:scale(1);opacity:0.6;}100%{transform:scale(2.2);opacity:0;}}
+
+/* Score history */
+.score-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.score-pill{
+  width:22px;height:22px;border-radius:50%;font-size:10px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--surface3);color:var(--text3);border:1px solid var(--border);
+}
+.score-pill.hit{background:rgba(78,202,139,0.2);color:var(--green);border-color:rgba(78,202,139,0.3);}
+.score-pill.close{background:rgba(240,192,64,0.15);color:var(--gold);border-color:var(--border2);}
+.score-pill.miss{background:rgba(224,85,85,0.1);color:var(--red);border-color:rgba(224,85,85,0.2);}
+
+/* Pitch tab standalone */
+.standalone-pitch{display:flex;flex-direction:column;gap:1rem;}
+
+/* Feedback */
+.feedback{
+  background:var(--surface2);border-radius:var(--radius-sm);
+  padding:12px 14px;font-size:13px;color:var(--text2);line-height:1.6;
+  border-left:3px solid var(--gold-dim);min-height:44px;
+}
+
+/* Tips */
+.tip-item{border-left:3px solid var(--gold-dim);padding:10px 14px;margin-bottom:12px;background:var(--gold-soft);border-radius:0 var(--radius-sm) var(--radius-sm) 0;}
+.tip-title{font-size:13px;font-weight:600;color:var(--gold);margin-bottom:4px;}
+.tip-body{font-size:13px;color:var(--text2);line-height:1.6;}
+
+@media(max-width:500px){
+  .songs-grid{grid-template-columns:1fr;}
+  .transport{gap:6px;}
+  .tempo-control{margin-left:0;width:100%;}
+  .pitch-meter-top{flex-wrap:wrap;}
+  .sung-note{font-size:48px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header">
+  <div class="header-badge">🎭 Musical Theatre</div>
+  <h1>Stage <span>Voice</span></h1>
+  <p>Sing along · Hit your notes · Build your technique</p>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="switchTab('songs',this)">🎵 Songs</button>
+  <button class="nav-btn" onclick="switchTab('pitch',this)">🎯 Pitch Tuner</button>
+  <button class="nav-btn" onclick="switchTab('warmup',this)">🌡 Warm-ups</button>
+  <button class="nav-btn" onclick="switchTab('tips',this)">💡 Tips</button>
+</div>
+
+<!-- SONGS TAB -->
+<div id="tab-songs" class="section active">
+  <div class="card">
+    <div class="card-label">Choose a song to practise</div>
+    <div class="songs-grid" id="songsGrid"></div>
+  </div>
+
+  <div class="practice-area" id="practiceArea">
+    <div class="card">
+      <div class="song-header">
+        <div class="song-header-info">
+          <div class="song-header-musical" id="practiceMusical"></div>
+          <div class="song-header-title" id="practiceTitle"></div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="closePractice()">✕ Close</button>
+      </div>
+
+      <!-- Transport -->
+      <div class="transport">
+        <button class="btn btn-primary" id="playBtn" onclick="togglePlay()">▶ Play</button>
+        <button class="btn btn-secondary" onclick="restartSong()">↺ Restart</button>
+        <div class="tempo-control">
+          <label>Tempo</label>
+          <input type="range" id="tempoSlider" min="50" max="130" value="100" oninput="updateTempo(this.value)" step="1">
+          <span class="tempo-val" id="tempoVal">100%</span>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-wrap">
+        <div class="progress-track" id="progressTrack" onclick="seekSong(event)">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-times">
+          <span id="timeCurrent">0:00</span>
+          <span id="timeTotal">0:00</span>
+        </div>
+      </div>
+
+      <!-- Lyrics scroll -->
+      <div class="card-label">Lyrics & target notes</div>
+      <div class="lyrics-pitch-wrap">
+        <div class="lyrics-scroll" id="lyricsScroll"></div>
+      </div>
+    </div>
+
+    <!-- Pitch meter -->
+    <div class="pitch-meter-card">
+      <div class="card-label">Live pitch meter</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <div class="listen-dot" id="listenSong"></div>
+        <button class="mic-btn" id="songMicBtn" onclick="toggleSongMic()" style="margin-bottom:0;flex:1;">🎤 Start microphone</button>
+      </div>
+
+      <div class="pitch-meter-top">
+        <div>
+          <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;">You sang</div>
+          <div class="sung-note" id="sungNote" style="color:var(--text2);">—</div>
+        </div>
+        <div class="target-note-wrap">
+          <div class="target-label">Target note</div>
+          <div class="target-note" id="targetNote">—</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px;" id="pitchFeedbackLine">Sing along with the track</div>
+        </div>
+        <div class="score-display">
+          <div class="score-num" id="scoreNum">0</div>
+          <div class="score-label">notes hit</div>
+        </div>
+      </div>
+
+      <div class="accuracy-bar-wrap">
+        <div class="accuracy-track">
+          <div class="accuracy-zone"></div>
+          <div class="accuracy-needle" id="accuracyNeedle"></div>
+        </div>
+        <div class="accuracy-labels"><span>flat</span><span>in tune ✓</span><span>sharp</span></div>
+      </div>
+
+      <canvas id="pitchCanvas" height="70" style="background:var(--surface2);"></canvas>
+
+      <div style="margin-top:10px;">
+        <div class="card-label" style="margin-bottom:6px;">Note history</div>
+        <div class="score-pills" id="scorePills"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PITCH TAB -->
+<div id="tab-pitch" class="section">
+  <div class="card standalone-pitch">
+    <div class="card-label">Free pitch tuner</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:0;">
+      <div class="listen-dot" id="listenPitch"></div>
+      <button class="mic-btn" id="pitchMicBtn" onclick="togglePitchMic()" style="margin-bottom:0;flex:1;">🎤 Start microphone</button>
+    </div>
+    <div style="text-align:center;padding:1.5rem 0;">
+      <div style="font-family:'Playfair Display',serif;font-size:80px;font-weight:400;line-height:1;transition:color 0.1s;" id="bigNote">—</div>
+      <div style="font-size:14px;color:var(--text2);margin-top:6px;" id="bigFreq">Sing any note to begin</div>
+      <div style="max-width:340px;margin:1.25rem auto 0;">
+        <div style="height:6px;background:var(--surface2);border-radius:3px;position:relative;">
+          <div style="position:absolute;left:50%;top:-3px;width:2px;height:12px;background:var(--border2);transform:translateX(-50%);"></div>
+          <div id="centsNeedle" style="width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px rgba(240,192,64,0.5);position:absolute;top:-4px;left:50%;transform:translateX(-50%);transition:left 0.06s;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:6px;"><span>-50¢ flat</span><span>in tune</span><span>+50¢ sharp</span></div>
+      </div>
+    </div>
+    <div class="feedback" id="pitchFeedback">Start the microphone and sing any note.</div>
+    <canvas id="pitchCanvasStand" height="80" style="background:var(--surface2);margin-top:8px;"></canvas>
+  </div>
+</div>
+
+<!-- WARM-UPS TAB -->
+<div id="tab-warmup" class="section">
+  <div class="card">
+    <div class="card-label">Vocal exercises</div>
+    <div id="warmupList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+  <div class="card" id="warmupDetail" style="display:none;">
+    <div class="card-label" id="wuTitle"></div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:1rem;" id="wuDesc"></div>
+    <canvas id="wuCanvas" height="80" style="background:var(--surface2);margin-bottom:1rem;"></canvas>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:0;">
+      <div class="listen-dot" id="listenWu"></div>
+      <button class="mic-btn" id="wuMicBtn" onclick="toggleWuMic()" style="margin-bottom:0;flex:1;">🎤 Practice with mic</button>
+    </div>
+    <div class="feedback" id="wuFeedback" style="margin-top:1rem;">Start the mic and follow the pattern.</div>
+  </div>
+</div>
+
+<!-- TIPS TAB -->
+<div id="tab-tips" class="section">
+  <div class="card">
+    <div class="card-label">Musical theatre technique</div>
+    <div id="tipsList"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ─── NOTES ───────────────────────────────────────────────────────────────────
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function midiToFreq(m){return 440*Math.pow(2,(m-69)/12);}
+function freqToMidi(f){return Math.round(12*Math.log2(f/440)+69);}
+function noteName(midi){return NOTES[((midi%12)+12)%12]+(Math.floor(midi/12)-1);}
+function noteFromFreq(f){const m=freqToMidi(f);return{name:NOTES[((m%12)+12)%12],octave:Math.floor(m/12)-1,midi:m};}
+function centsOff(f){const m=12*Math.log2(f/440)+69;return Math.round((m-Math.round(m))*100);}
+
+// ─── SONGS DATA ──────────────────────────────────────────────────────────────
+// Notes encoded as [midiNote, durationBeats, lyricWord]
+// BPM defined per song. Piano track auto-generated.
+const SONGS = [
+  {
+    id:'summer',
+    musical:'Grease',
+    title:"Summer Nights",
+    voice:'Mezzo / Baritone',
+    range:'C3–A4',
+    bpm:132,
+    key:'F major',
+    intro:2, // bars of intro
+    // Verse: Tell me more tell me more...
+    lines:[
+      {lyric:"Summer lovin', had me a blast",   notes:[65,65,65,67,65,64,62,62], dur:[1,0.5,0.5,1,1,0.5,0.5,2]},
+      {lyric:"Summer lovin', happened so fast",  notes:[65,65,65,67,65,64,62,62], dur:[1,0.5,0.5,1,1,0.5,0.5,2]},
+      {lyric:"Met a girl, crazy for me",          notes:[65,65,67,65,64,62,60],    dur:[1,0.5,1,1,0.5,0.5,2]},
+      {lyric:"Met a boy, cute as can be",         notes:[65,65,67,65,64,62,60],    dur:[1,0.5,1,1,0.5,0.5,2]},
+      {lyric:"Summer days, drifting away",        notes:[67,67,69,67,65,64,65],    dur:[1,0.5,0.5,1,0.5,0.5,2]},
+      {lyric:"To oh oh, those summer nights",     notes:[62,64,65,65,67,67,69,67], dur:[0.5,0.5,0.5,0.5,1,1,1,3]},
+    ]
+  },
+  {
+    id:'memory',
+    musical:'Cats',
+    title:"Memory",
+    voice:'Mezzo-soprano',
+    range:'Bb3–Bb5',
+    bpm:58,
+    key:'Eb major',
+    intro:2,
+    lines:[
+      {lyric:"Midnight, not a sound from the pavement",notes:[63,63,65,63,60,58,56,58,60,63],dur:[2,1,1,1,1,1,1,0.5,0.5,3]},
+      {lyric:"Has the moon lost her memory",           notes:[62,63,65,63,60,58,56,58],       dur:[1,1,1,1,1,1,1,3]},
+      {lyric:"She is smiling alone",                   notes:[56,58,60,58,56,53,51],           dur:[1,1,1,1,1,1,3]},
+      {lyric:"In the lamplight the withered leaves",   notes:[63,63,65,63,60,58,56,58,60],    dur:[0.5,0.5,1,1,1,1,1,0.5,2]},
+      {lyric:"Collect at my feet",                     notes:[62,60,58,56,53],                 dur:[1,1,1,1,4]},
+      {lyric:"And the wind begins to moan",            notes:[56,58,60,62,63,65,63,60],        dur:[0.5,0.5,1,1,1,1,1,3]},
+    ]
+  },
+  {
+    id:'phantom',
+    musical:'The Phantom of the Opera',
+    title:"Think of Me",
+    voice:'Soprano',
+    range:'C4–E5',
+    bpm:76,
+    key:'D major',
+    intro:2,
+    lines:[
+      {lyric:"Think of me, think of me fondly",  notes:[62,64,69,67,66,64,62,64,66,67], dur:[1,0.5,1,0.5,0.5,0.5,0.5,0.5,0.5,2]},
+      {lyric:"When we've said goodbye",           notes:[66,64,62,64,66,67,69],           dur:[0.5,0.5,0.5,0.5,1,1,3]},
+      {lyric:"Remember me once in a while",       notes:[62,64,69,67,66,64,62,64],        dur:[1,0.5,1,0.5,0.5,0.5,0.5,2]},
+      {lyric:"Please promise me you'll try",      notes:[66,64,62,60,62,64,62],           dur:[0.5,0.5,1,0.5,1,0.5,3]},
+      {lyric:"When you find that once again you long",notes:[57,59,62,64,66,69,67,66,64,66],dur:[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,2]},
+      {lyric:"To take your heart back and be free",    notes:[64,66,64,62,60,59,57],        dur:[0.5,0.5,0.5,0.5,0.5,0.5,4]},
+    ]
+  },
+  {
+    id:'evan',
+    musical:'Dear Evan Hansen',
+    title:"Waving Through a Window",
+    voice:'Tenor / Belt',
+    range:'D3–A4',
+    bpm:88,
+    key:'G major',
+    intro:1,
+    lines:[
+      {lyric:"I've learned to slam on the brake",  notes:[62,62,64,62,59,57,55,57,59],  dur:[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,2]},
+      {lyric:"Before I even turn the key",          notes:[57,59,62,62,64,62,59,57],      dur:[0.5,0.5,1,0.5,0.5,0.5,0.5,2]},
+      {lyric:"Before I make the mistake",           notes:[62,62,64,62,59,57,55,57],      dur:[0.5,0.5,0.5,0.5,0.5,0.5,0.5,2]},
+      {lyric:"Before I lead with the worst of me",  notes:[57,59,62,62,64,62,59,57,55],   dur:[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,2]},
+      {lyric:"Give them no reason to stare",        notes:[67,67,69,67,65,64,62],          dur:[1,0.5,0.5,1,0.5,0.5,2]},
+      {lyric:"No slipping up if you slip away",     notes:[62,64,65,67,65,64,62,60,62],   dur:[0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,2]},
+    ]
+  }
+];
+
+// ─── AUDIO ENGINE ────────────────────────────────────────────────────────────
+let audioCtx=null,micStream=null,micAnalyser=null,micActive=false;
+let backingNodes=[],isPlaying=false,playStartTime=0,pauseOffset=0;
+let currentSong=null,tempoScale=1.0;
+let songDuration=0,songNoteTimings=[];
+let animFrame=null,pitchFrame=null;
+let pitchHistory=[],scoreHits=0,scorePills=[];
+let standalonePitchHistory=[];
+let wuPitchHistory=[];
+
+function getCtx(){
+  if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+// Piano synth: triangle + sine blend
+function playPianoNote(freq,startTime,duration,gain=0.18,ctx=null){
+  const ac=ctx||getCtx();
+  const osc1=ac.createOscillator();
+  const osc2=ac.createOscillator();
+  const gainNode=ac.createGain();
+  osc1.type='triangle'; osc1.frequency.value=freq;
+  osc2.type='sine'; osc2.frequency.value=freq*2;
+  const mg=ac.createGain(); mg.gain.value=0.15;
+  osc1.connect(gainNode); osc2.connect(mg); mg.connect(gainNode);
+  gainNode.connect(ac.destination);
+  const att=0.01, rel=Math.min(duration*0.6,1.2);
+  gainNode.gain.setValueAtTime(0,startTime);
+  gainNode.gain.linearRampToValueAtTime(gain,startTime+att);
+  gainNode.gain.setValueAtTime(gain,startTime+duration-rel);
+  gainNode.gain.exponentialRampToValueAtTime(0.0001,startTime+duration);
+  osc1.start(startTime); osc1.stop(startTime+duration+0.05);
+  osc2.start(startTime); osc2.stop(startTime+duration+0.05);
+  backingNodes.push(osc1,osc2,gainNode,mg);
+}
+
+// Chord helper
+function playChord(root,type,startTime,dur,gain=0.06){
+  const intervals = type==='maj'?[0,4,7]:type==='min'?[0,3,7]:[0,4,7,11];
+  intervals.forEach(i=>playPianoNote(midiToFreq(root+i),startTime,dur,gain));
+}
+
+function buildSongTimings(song){
+  const beatsPerSec=(song.bpm/60)/tempoScale;
+  const timings=[];
+  let t=(song.intro*4)/beatsPerSec;
+  song.lines.forEach((line,li)=>{
+    line.notes.forEach((midi,ni)=>{
+      const dur=line.dur[ni]/beatsPerSec;
+      timings.push({midi,freq:midiToFreq(midi),startTime:t,duration:dur,lineIdx:li,noteIdx:ni,lyric:line.lyric});
+      t+=dur;
+    });
+    t+=0.5/beatsPerSec; // gap between lines
+  });
+  return{timings,total:t+1};
+}
+
+function scheduleSong(song,offset=0){
+  stopBacking();
+  const ac=getCtx();
+  const beatsPerSec=(song.bpm/60)/tempoScale;
+  const now=ac.currentTime;
+  const {timings,total}=buildSongTimings(song);
+  songNoteTimings=timings;
+  songDuration=total;
+
+  // Schedule melody notes
+  timings.forEach(n=>{
+    if(n.startTime>=offset)
+      playPianoNote(n.freq,now+(n.startTime-offset),n.duration*0.85,0.22);
+  });
+
+  // Simple chord accompaniment (root every 2 beats)
+  const chordDur=2/beatsPerSec;
+  const chordRoots=getChordsForSong(song);
+  let ct=(song.intro*4)/beatsPerSec;
+  song.lines.forEach(line=>{
+    const lineDur=line.dur.reduce((a,b)=>a+b,0)/beatsPerSec;
+    chordRoots.forEach((root,ci)=>{
+      const cst=ct+ci*chordDur;
+      if(cst>=offset && cst<ct+lineDur)
+        playChord(root-12,'maj',now+(cst-offset),chordDur*0.9,0.05);
+    });
+    ct+=lineDur+0.5/beatsPerSec;
+  });
+}
+
+function getChordsForSong(song){
+  const chordMap={
+    'summer':[53,55,57,60], 'memory':[51,55,58,60],
+    'phantom':[62,64,66,69], 'evan':[55,59,62,64]
+  };
+  return chordMap[song.id]||[60,64,67,69];
+}
+
+function stopBacking(){
+  backingNodes.forEach(n=>{try{n.stop&&n.stop();n.disconnect&&n.disconnect();}catch(e){}});
+  backingNodes=[];
+}
+
+// ─── PLAYBACK UI ─────────────────────────────────────────────────────────────
+function togglePlay(){
+  if(!currentSong) return;
+  if(isPlaying){pauseSong();}else{playSong();}
+}
+function playSong(){
+  const ac=getCtx();
+  isPlaying=true;
+  playStartTime=ac.currentTime-pauseOffset;
+  document.getElementById('playBtn').textContent='⏸ Pause';
+  scheduleSong(currentSong,pauseOffset);
+  runProgressLoop();
+}
+function pauseSong(){
+  isPlaying=false;
+  pauseOffset=getCtx().currentTime-playStartTime;
+  document.getElementById('playBtn').textContent='▶ Play';
+  stopBacking();
+  if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}
+}
+function restartSong(){
+  pauseOffset=0;stopBacking();
+  isPlaying=false;
+  document.getElementById('playBtn').textContent='▶ Play';
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('timeCurrent').textContent='0:00';
+  if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}
+  scoreHits=0;scorePills=[];
+  document.getElementById('scoreNum').textContent='0';
+  document.getElementById('scorePills').innerHTML='';
+  renderLyrics();
+}
+function seekSong(e){
+  const track=document.getElementById('progressTrack');
+  const pct=e.offsetX/track.offsetWidth;
+  pauseOffset=pct*songDuration;
+  if(isPlaying){stopBacking();scheduleSong(currentSong,pauseOffset);playStartTime=getCtx().currentTime-pauseOffset;}
+}
+function updateTempo(val){
+  tempoScale=val/100;
+  document.getElementById('tempoVal').textContent=val+'%';
+  if(isPlaying){pauseOffset=getCtx().currentTime-playStartTime;stopBacking();scheduleSong(currentSong,pauseOffset);playStartTime=getCtx().currentTime-pauseOffset;}
+}
+function fmtTime(s){return Math.floor(s/60)+':'+(Math.floor(s%60)).toString().padStart(2,'0');}
+
+function runProgressLoop(){
+  function frame(){
+    if(!isPlaying){return;}
+    animFrame=requestAnimationFrame(frame);
+    const elapsed=getCtx().currentTime-playStartTime;
+    const pct=Math.min(1,elapsed/songDuration);
+    document.getElementById('progressFill').style.width=(pct*100)+'%';
+    document.getElementById('timeCurrent').textContent=fmtTime(elapsed);
+    document.getElementById('timeTotal').textContent=fmtTime(songDuration);
+    // Highlight current lyric
+    const activeNote=songNoteTimings.find(n=>elapsed>=n.startTime&&elapsed<n.startTime+n.duration);
+    if(activeNote){
+      highlightLine(activeNote.lineIdx);
+      document.getElementById('targetNote').textContent=activeNote?noteName(activeNote.midi):'—';
+    }
+    if(elapsed>=songDuration){pauseSong();pauseOffset=0;}
+  }
+  animFrame=requestAnimationFrame(frame);
+}
+
+function highlightLine(idx){
+  const lines=document.querySelectorAll('.lyric-line');
+  lines.forEach((l,i)=>{
+    l.classList.remove('active','past');
+    if(i===idx)l.classList.add('active');
+    else if(i<idx)l.classList.add('past');
+  });
+  // Scroll into view
+  const el=lines[idx];
+  if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+// ─── MIC ─────────────────────────────────────────────────────────────────────
+async function startMicCore(){
+  const ac=getCtx();
+  micStream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+  const src=ac.createMediaStreamSource(micStream);
+  micAnalyser=ac.createAnalyser();
+  micAnalyser.fftSize=2048;
+  src.connect(micAnalyser);
+  micActive=true;
+}
+function stopMicCore(){
+  if(micStream)micStream.getTracks().forEach(t=>t.stop());
+  if(pitchFrame){cancelAnimationFrame(pitchFrame);pitchFrame=null;}
+  micStream=null;micAnalyser=null;micActive=false;
+}
+
+function detectPitch(){
+  if(!micAnalyser)return null;
+  const buf=new Float32Array(micAnalyser.fftSize);
+  micAnalyser.getFloatTimeDomainData(buf);
+  const SIZE=buf.length;
+  let rms=0;for(let i=0;i<SIZE;i++)rms+=buf[i]*buf[i];
+  if(Math.sqrt(rms/SIZE)<0.008)return null;
+  let r1=0,r2=SIZE-1;
+  for(let i=0;i<SIZE/2;i++)if(Math.abs(buf[i])<0.2){r1=i;break;}
+  for(let i=1;i<SIZE/2;i++)if(Math.abs(buf[SIZE-i])<0.2){r2=SIZE-i;break;}
+  const tb=buf.slice(r1,r2),len=tb.length;
+  const c=new Float32Array(len);
+  for(let i=0;i<len;i++)for(let j=0;j<len-i;j++)c[i]+=tb[j]*tb[j+i];
+  let d=0;while(d<len/2&&c[d]>c[d+1])d++;
+  let mx=-1,mp=-1;
+  for(let i=d;i<len/2;i++)if(c[i]>mx){mx=c[i];mp=i;}
+  if(mp<2)return null;
+  const l=c[mp-1],m=c[mp],r=c[mp+1];
+  return audioCtx.sampleRate/(mp-(r-l)/(2*(2*m-l-r)));
+}
+
+// ─── SONG MIC ────────────────────────────────────────────────────────────────
+let songMicOn=false;
+async function toggleSongMic(){
+  if(songMicOn){
+    stopMicCore(); songMicOn=false;
+    document.getElementById('songMicBtn').textContent='🎤 Start microphone';
+    document.getElementById('songMicBtn').classList.remove('active');
+    document.getElementById('listenSong').classList.remove('show');
+  } else {
+    try{
+      await startMicCore(); songMicOn=true;
+      document.getElementById('songMicBtn').textContent='⏹ Stop microphone';
+      document.getElementById('songMicBtn').classList.add('active');
+      document.getElementById('listenSong').classList.add('show');
+      runSongPitch();
+    }catch(e){document.getElementById('songMicBtn').textContent='Mic denied — check permissions';}
+  }
+}
+
+function runSongPitch(){
+  const canvas=document.getElementById('pitchCanvas');
+  pitchHistory=[];
+  function frame(){
+    if(!songMicOn){return;}
+    pitchFrame=requestAnimationFrame(frame);
+    const freq=detectPitch();
+    if(freq&&freq>60&&freq<1600){
+      const note=noteFromFreq(freq);
+      const cents=centsOff(freq);
+      pitchHistory.push({freq,cents,note});
+      if(pitchHistory.length>120)pitchHistory.shift();
+
+      // Color
+      const ac=Math.abs(cents);
+      const col=ac<15?'var(--green)':ac<30?'var(--gold)':'var(--red)';
+      document.getElementById('sungNote').textContent=note.name+note.octave;
+      document.getElementById('sungNote').style.color=col;
+
+      // Needle
+      const pos=50+(cents/50)*47;
+      const needle=document.getElementById('accuracyNeedle');
+      needle.style.left=Math.max(3,Math.min(97,pos))+'%';
+      needle.style.background=col;
+
+      // Compare to target
+      const elapsed=isPlaying?getCtx().currentTime-playStartTime:null;
+      if(elapsed&&songNoteTimings.length){
+        const target=songNoteTimings.find(n=>elapsed>=n.startTime&&elapsed<n.startTime+n.duration);
+        if(target){
+          const diff=Math.abs(note.midi-target.midi);
+          const fb=diff===0&&ac<20?'✓ Perfect!':diff===0?'Almost — stay in tune':diff<=1?'Very close!':'Try matching the target note';
+          document.getElementById('pitchFeedbackLine').textContent=fb;
+          if(diff===0&&ac<25){scoreHits++;document.getElementById('scoreNum').textContent=scoreHits;addScorePill('hit');}
+          else if(diff<=1){addScorePill('close');}
+        }
+      } else {
+        const ac2=Math.abs(cents);
+        document.getElementById('pitchFeedbackLine').textContent=ac2<15?'✓ In tune!':ac2<30?(cents<0?'↑ Slightly flat':'↓ Slightly sharp'):(cents<0?'↑ Quite flat — support with more breath':'↓ Quite sharp — relax the jaw');
+      }
+    }
+    drawPitchGraph(canvas,pitchHistory,'var(--gold)');
+  }
+  pitchFrame=requestAnimationFrame(frame);
+}
+
+let lastPillTime=0;
+function addScorePill(type){
+  const now=Date.now();
+  if(now-lastPillTime<500)return;
+  lastPillTime=now;
+  scorePills.push(type);
+  if(scorePills.length>20)scorePills.shift();
+  const container=document.getElementById('scorePills');
+  container.innerHTML=scorePills.map(t=>`<div class="score-pill ${t}">${t==='hit'?'✓':t==='close'?'~':'✗'}</div>`).join('');
+}
+
+// ─── STANDALONE PITCH ────────────────────────────────────────────────────────
+let pitchMicOn=false;
+async function togglePitchMic(){
+  if(pitchMicOn){
+    stopMicCore();pitchMicOn=false;
+    document.getElementById('pitchMicBtn').textContent='🎤 Start microphone';
+    document.getElementById('pitchMicBtn').classList.remove('active');
+    document.getElementById('listenPitch').classList.remove('show');
+  } else {
+    try{
+      await startMicCore();pitchMicOn=true;
+      document.getElementById('pitchMicBtn').textContent='⏹ Stop microphone';
+      document.getElementById('pitchMicBtn').classList.add('active');
+      document.getElementById('listenPitch').classList.add('show');
+      runStandalonePitch();
+    }catch(e){document.getElementById('pitchMicBtn').textContent='Mic denied — check permissions';}
+  }
+}
+function runStandalonePitch(){
+  const canvas=document.getElementById('pitchCanvasStand');
+  standalonePitchHistory=[];
+  function frame(){
+    if(!pitchMicOn){return;}
+    pitchFrame=requestAnimationFrame(frame);
+    const freq=detectPitch();
+    if(freq&&freq>60&&freq<1600){
+      const note=noteFromFreq(freq);
+      const cents=centsOff(freq);
+      standalonePitchHistory.push({freq,cents});
+      if(standalonePitchHistory.length>120)standalonePitchHistory.shift();
+      const ac=Math.abs(cents);
+      const col=ac<15?'var(--green)':ac<30?'var(--gold)':'var(--red)';
+      document.getElementById('bigNote').textContent=note.name+note.octave;
+      document.getElementById('bigNote').style.color=col;
+      document.getElementById('bigNote').style.textShadow=`0 0 40px ${ac<15?'rgba(78,202,139,0.4)':ac<30?'rgba(240,192,64,0.4)':'rgba(224,85,85,0.4)'}`;
+      document.getElementById('bigFreq').textContent=Math.round(freq)+' Hz';
+      const pos=50+(cents/50)*47;
+      document.getElementById('centsNeedle').style.left=Math.max(3,Math.min(97,pos))+'%';
+      document.getElementById('pitchFeedback').textContent=
+        ac<10?'✓ Excellent — right in the centre!':
+        ac<20?(cents<0?'↑ Slightly flat — lift a touch':'↓ Slightly sharp — relax a touch'):
+        (cents<0?'↑↑ Quite flat — more breath support, think the note higher':'↓↓ Quite sharp — relax the jaw, think it lower');
+    }
+    drawPitchGraph(canvas,standalonePitchHistory,'var(--gold)');
+  }
+  pitchFrame=requestAnimationFrame(frame);
+}
+
+// ─── WARM-UP MIC ─────────────────────────────────────────────────────────────
+let wuMicOn=false;
+async function toggleWuMic(){
+  if(wuMicOn){
+    stopMicCore();wuMicOn=false;
+    document.getElementById('wuMicBtn').textContent='🎤 Practice with mic';
+    document.getElementById('wuMicBtn').classList.remove('active');
+    document.getElementById('listenWu').classList.remove('show');
+  } else {
+    try{
+      await startMicCore();wuMicOn=true;
+      document.getElementById('wuMicBtn').textContent='⏹ Stop microphone';
+      document.getElementById('wuMicBtn').classList.add('active');
+      document.getElementById('listenWu').classList.add('show');
+      runWuPitch();
+    }catch(e){document.getElementById('wuMicBtn').textContent='Mic denied — check permissions';}
+  }
+}
+function runWuPitch(){
+  wuPitchHistory=[];
+  function frame(){
+    if(!wuMicOn){return;}
+    pitchFrame=requestAnimationFrame(frame);
+    const freq=detectPitch();
+    if(freq&&freq>60&&freq<1600){
+      const note=noteFromFreq(freq);
+      const cents=centsOff(freq);
+      wuPitchHistory.push({freq,cents});
+      if(wuPitchHistory.length>120)wuPitchHistory.shift();
+      const ac=Math.abs(cents);
+      document.getElementById('wuFeedback').textContent=`Singing: ${note.name}${note.octave} (${Math.round(freq)} Hz) — ${ac<15?'✓ In tune!':cents<0?'↑ Slightly flat':'↓ Slightly sharp'}`;
+    }
+  }
+  pitchFrame=requestAnimationFrame(frame);
+}
+
+// ─── GRAPH ───────────────────────────────────────────────────────────────────
+function drawPitchGraph(canvas,history,color='var(--gold)'){
+  const W=canvas.clientWidth||600,H=canvas.height||70;
+  canvas.width=W;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#1a1a26';ctx.fillRect(0,0,W,H);
+  if(history.length<2)return;
+  const freqs=history.map(p=>p.freq);
+  const mn=Math.min(...freqs)*0.98,mx=Math.max(...freqs)*1.02;
+  ctx.strokeStyle='rgba(240,192,64,0.8)';ctx.lineWidth=2;
+  ctx.beginPath();
+  history.forEach((p,i)=>{
+    const x=(i/(history.length-1))*W;
+    const y=H-((p.freq-mn)/(mx-mn+1))*(H-10)-5;
+    i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  // Glow fill
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'rgba(240,192,64,0.12)');grad.addColorStop(1,'rgba(240,192,64,0)');
+  ctx.fillStyle=grad;ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+  // Dot
+  const last=history[history.length-1];
+  const lx=W-3,ly=H-((last.freq-mn)/(mx-mn+1))*(H-10)-5;
+  ctx.beginPath();ctx.arc(lx,ly,5,0,Math.PI*2);ctx.fillStyle='var(--gold)';ctx.fill();
+}
+
+// ─── SONG SELECTION ──────────────────────────────────────────────────────────
+function renderSongs(){
+  document.getElementById('songsGrid').innerHTML=SONGS.map(s=>`
+    <div class="song-card" id="sc-${s.id}" onclick="selectSong('${s.id}')">
+      <div class="song-musical">${s.musical}</div>
+      <div class="song-title">${s.title}</div>
+      <div class="song-meta">${s.voice} · ${s.key} · ${s.bpm} BPM</div>
+      <span class="song-range">Range: ${s.range}</span>
+    </div>
+  `).join('');
+}
+
+function selectSong(id){
+  document.querySelectorAll('.song-card').forEach(c=>c.classList.remove('active'));
+  document.getElementById('sc-'+id).classList.add('active');
+  currentSong=SONGS.find(s=>s.id===id);
+  pauseOffset=0;isPlaying=false;scoreHits=0;scorePills=[];
+  stopBacking();
+  if(animFrame){cancelAnimationFrame(animFrame);animFrame=null;}
+  document.getElementById('playBtn').textContent='▶ Play';
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('timeCurrent').textContent='0:00';
+  document.getElementById('scoreNum').textContent='0';
+  document.getElementById('scorePills').innerHTML='';
+  document.getElementById('practiceMusical').textContent=currentSong.musical;
+  document.getElementById('practiceTitle').textContent=currentSong.title;
+  const{timings,total}=buildSongTimings(currentSong);
+  songNoteTimings=timings;songDuration=total;
+  document.getElementById('timeTotal').textContent=fmtTime(total);
+  document.getElementById('practiceArea').classList.add('show');
+  renderLyrics();
+  document.getElementById('practiceArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function closePractice(){
+  pauseSong();
+  document.getElementById('practiceArea').classList.remove('show');
+  document.querySelectorAll('.song-card').forEach(c=>c.classList.remove('active'));
+  currentSong=null;
+}
+
+function renderLyrics(){
+  if(!currentSong)return;
+  document.getElementById('lyricsScroll').innerHTML=currentSong.lines.map((line,i)=>{
+    const noteLabels=line.notes.map(n=>noteName(n)).join(' · ');
+    return`<div class="lyric-line" id="ll-${i}">
+      <div class="lyric-note">${noteName(line.notes[0])}</div>
+      <div class="lyric-text">${line.lyric}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── WARM-UPS ────────────────────────────────────────────────────────────────
+const WARMUPS=[
+  {emoji:'💋',title:'Lip trills',desc:'Blow air through closed lips on "brrr", sliding up and down your range. Loosens the face, warms the cords, evens out register breaks. 2–3 minutes before any singing.',pattern:[60,62,64,62,60,58,56,58,60]},
+  {emoji:'🎵',title:'Five-note scale (MAY)',desc:'Sing "do-re-mi-fa-sol-fa-mi-re-do" on MAY or MEE. Move up by semitones. Great for pitch accuracy and connecting chest/head voice.',pattern:[60,62,64,65,67,65,64,62,60]},
+  {emoji:'🚀',title:'Octave jump (WOO)',desc:'Jump from a low note to the octave above on "WOO" and slide back. Builds the passaggio — the chest-to-head transition critical for musical theatre.',pattern:[60,72,60]},
+  {emoji:'⚡',title:'Belt vowels AY + AH',desc:'Hold "AY" for 4 counts, then "AH" for 4 on a comfortable belt note (A4–C5). Keep the sound bright and forward — imagine resonance in your cheekbones.',pattern:[65,65,65,65,65,65,65,65]},
+  {emoji:'🌊',title:'Vibrato pulse',desc:'Sing a long "AH" and gently pulse your abdomen 5–7 times per second. Gradually release and let natural vibrato emerge from breath, not throat.',pattern:[64,64,64,64,64,64,64]},
+];
+let selectedWarmup=null;
+
+function initWarmups(){
+  document.getElementById('warmupList').innerHTML=WARMUPS.map((w,i)=>`
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all 0.15s;" id="wu-${i}" onclick="selectWarmup(${i})" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="if(${i}!==selectedWarmup)this.style.borderColor='var(--border)'">
+      <div style="width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--surface3);flex-shrink:0;">${w.emoji}</div>
+      <div>
+        <div style="font-size:14px;font-weight:500;color:var(--text);">${w.title}</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px;">${w.desc.slice(0,60)}…</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectWarmup(i){
+  selectedWarmup=i;
+  stopMicCore();wuMicOn=false;
+  document.getElementById('wuMicBtn').textContent='🎤 Practice with mic';
+  document.getElementById('wuMicBtn').classList.remove('active');
+  document.getElementById('listenWu').classList.remove('show');
+  const w=WARMUPS[i];
+  document.getElementById('warmupDetail').style.display='block';
+  document.getElementById('wuTitle').textContent=w.title;
+  document.getElementById('wuDesc').textContent=w.desc;
+  document.getElementById('wuFeedback').textContent='Start the mic and follow the pattern.';
+  // Play preview
+  const ac=getCtx();
+  w.pattern.forEach((note,ni)=>{
+    playPianoNote(midiToFreq(note),ac.currentTime+ni*0.45,0.4,0.2,ac);
+  });
+  setTimeout(()=>drawWuPattern(w.pattern),60);
+}
+
+function drawWuPattern(pattern){
+  const canvas=document.getElementById('wuCanvas');
+  const W=canvas.clientWidth||600,H=80;
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#1a1a26';ctx.fillRect(0,0,W,H);
+  const mn=Math.min(...pattern)-2,mx=Math.max(...pattern)+2;
+  const bw=W/pattern.length;
+  pattern.forEach((note,i)=>{
+    const cx=i*bw+bw/2,cy=H-((note-mn)/(mx-mn))*(H-22)-11;
+    if(i<pattern.length-1){
+      const ncx=(i+1)*bw+bw/2,ncy=H-((pattern[i+1]-mn)/(mx-mn))*(H-22)-11;
+      ctx.strokeStyle='rgba(240,192,64,0.25)';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ncx,ncy);ctx.stroke();
+    }
+    ctx.beginPath();ctx.arc(cx,cy,8,0,Math.PI*2);ctx.fillStyle='#c49a20';ctx.fill();
+    ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.fillStyle='var(--gold)';ctx.fill();
+    ctx.fillStyle='rgba(240,192,64,0.6)';ctx.font='10px Outfit,sans-serif';ctx.textAlign='center';
+    ctx.fillText(NOTES[note%12],cx,H-2);
+  });
+}
+
+// ─── TIPS ────────────────────────────────────────────────────────────────────
+const TIPS=[
+  {title:'Chest vs head voice',body:'Chest voice is rich and powerful — great for dramatic moments. Head voice is lighter and floaty. Musical theatre uses a "mix" of both. Practise sliding smoothly between registers with lip trills and siren sounds.'},
+  {title:'Belting safely',body:'True belting uses forward placement, not throat tension. Think of the sound projecting from your forehead, not pushed up from your chest. If your throat feels tight, you\'re straining — back off and try a brighter vowel.'},
+  {title:'Vibrato in context',body:'Belt notes are usually straight-tone for maximum impact — vibrato on a belt sounds wobbly. Save vibrato for lyrical phrases and note endings. Practise going in and out of vibrato intentionally.'},
+  {title:'Breath support',body:'Your diaphragm is your engine. Before big belt notes, take a low wide breath — ribs expand sideways. Engage your core throughout the phrase like a slow controlled exhale, not a push.'},
+  {title:'Vowel shaping',body:'AH, AY, and EE carry best in a theatre. Avoid closing into OH or OO on high belt notes — they lose brightness. Modify slightly: "love" becomes more "luhv" when belting, keeping the jaw dropped.'},
+  {title:'Twang technique',body:'A slight nasal twang (think cheerleader or witch voice) adds brilliant ring and carrying power without strain. It\'s the secret behind that classic West End / Broadway sound.'},
+  {title:'Performing vs practising',body:'When practising, focus on one technique at a time. In performance, forget the technique and perform the emotion — the technique should be so ingrained it happens automatically.'},
+];
+function initTips(){
+  document.getElementById('tipsList').innerHTML=TIPS.map(t=>`
+    <div class="tip-item">
+      <div class="tip-title">${t.title}</div>
+      <div class="tip-body">${t.body}</div>
+    </div>
+  `).join('');
+}
+
+// ─── TAB SWITCHING ───────────────────────────────────────────────────────────
+function switchTab(name,btn){
+  // Stop any active mic when switching
+  if(songMicOn){stopMicCore();songMicOn=false;document.getElementById('songMicBtn').textContent='🎤 Start microphone';document.getElementById('songMicBtn').classList.remove('active');document.getElementById('listenSong').classList.remove('show');}
+  if(pitchMicOn){stopMicCore();pitchMicOn=false;document.getElementById('pitchMicBtn').textContent='🎤 Start microphone';document.getElementById('pitchMicBtn').classList.remove('active');document.getElementById('listenPitch').classList.remove('show');}
+  if(wuMicOn){stopMicCore();wuMicOn=false;if(document.getElementById('wuMicBtn')){document.getElementById('wuMicBtn').textContent='🎤 Practice with mic';document.getElementById('wuMicBtn').classList.remove('active');}document.getElementById('listenWu').classList.remove('show');}
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderSongs();
+initWarmups();
+initTips();
+</script>
+</body>
+</html>
